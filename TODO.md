@@ -12,7 +12,7 @@ DATASUS em linguagem natural (LLM gera SQL, DuckDB executa). Parado desde 18/10/
 
 ### EM PROGRESSO (parado aqui, para retomar)
 - Nada em andamento. Último merge em 18/10/2026.
-  - **Como retomar:** `cd ~/Projetos/datasus-ai-search && git log --oneline | head`
+  - **Como retomar:** na raiz do repositório, `git log --oneline | head`
 
 ### PROXIMOS PASSOS NA ORDEM
 - [ ] **A definir com o Fabiano**: o relatório da auditoria de 15/12/2026 não tinha próximo passo para este projeto.
