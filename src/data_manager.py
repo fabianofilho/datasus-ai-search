@@ -120,7 +120,7 @@ class DataManager:
 
         except Exception as e:
             logger.error(f"Erro ao obter informações do esquema: {e}")
-            return ""
+            raise
 
     def execute_query(self, query: str):
         """

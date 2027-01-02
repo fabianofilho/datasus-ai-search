@@ -6,6 +6,7 @@ aqui mesmo sobre tmp_path. Descreve o que o código faz hoje.
 """
 
 import sys
+import logging
 from pathlib import Path
 from types import ModuleType
 
@@ -208,6 +209,22 @@ def test_get_schema_info_com_duas_tabelas_lista_cada_coluna(dm):
     )
     linhas_de_coluna = [linha for linha in texto.splitlines() if linha.endswith("| - |")]
     assert len(linhas_de_coluna) == 5
+
+
+def test_get_schema_info_propaga_o_erro_e_loga(dm, monkeypatch, caplog):
+    class ConexaoQuebrada:
+        """Conexão cuja primeira consulta já falha, como num banco corrompido."""
+
+        def execute(self, sql):
+            raise duckdb.Error("falha simulada ao ler o esquema")
+
+    monkeypatch.setattr(dm, "connect", lambda: ConexaoQuebrada())
+
+    with caplog.at_level(logging.ERROR, logger="data_manager"):
+        with pytest.raises(duckdb.Error, match="falha simulada ao ler o esquema"):
+            dm.get_schema_info()
+
+    assert "Erro ao obter informações do esquema: falha simulada ao ler o esquema" in caplog.text
 
 
 # 5. context manager
