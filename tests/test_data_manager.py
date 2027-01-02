@@ -193,22 +193,17 @@ def test_get_schema_info_com_duas_tabelas_lista_cada_coluna(dm):
         secoes[nome] = corpo
     assert set(secoes) == {"municipios", "procedimentos"}
 
-    # Defeito conhecido, mantido aqui como está (o teste descreve hoje, não
-    # corrige): PRAGMA table_info devolve (cid, nome, tipo, ...), mas o código
-    # desempacota como se a primeira coluna fosse o nome e a segunda o tipo.
-    # Cada linha sai como "| indice da coluna | nome da coluna | - |" e o tipo
-    # nunca aparece no texto.
     assert secoes["municipios"] == (
         CABECALHO_TABELA_MD
-        + "| 0 | id | - |\n"
-        + "| 1 | nome | - |\n"
-        + "| 2 | uf | - |\n"
+        + "| id | INTEGER | - |\n"
+        + "| nome | VARCHAR | - |\n"
+        + "| uf | VARCHAR | - |\n"
         + "\n"
     )
     assert secoes["procedimentos"] == (
         CABECALHO_TABELA_MD
-        + "| 0 | codigo | - |\n"
-        + "| 1 | descricao | - |\n"
+        + "| codigo | BIGINT | - |\n"
+        + "| descricao | VARCHAR | - |\n"
         + "\n"
     )
     linhas_de_coluna = [linha for linha in texto.splitlines() if linha.endswith("| - |")]
