@@ -166,10 +166,15 @@ def detect_states_from_question(question: str) -> list:
 
 
 def get_existing_tables(db_path: str) -> list:
-    """Retorna as tabelas que existem no banco de dados."""
+    """Retorna as tabelas que existem no banco de dados.
+
+    Banco inexistente devolve []. Erro de leitura (arquivo corrompido, por
+    exemplo) é logado e propagado, para não ser confundido com banco vazio.
+    """
     from pathlib import Path
     if not Path(db_path).exists():
         return []
+    conn = None
     try:
         # Mesma config do QueryExecutor: o DuckDB compartilha a instância do
         # arquivo no processo e a primeira conexão define a config de todas.
@@ -177,10 +182,13 @@ def get_existing_tables(db_path: str) -> list:
         tables = [r[0] for r in conn.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema='main'"
         ).fetchall()]
-        conn.close()
         return tables
-    except Exception:
-        return []
+    except Exception as e:
+        logger.error(f"Erro ao listar as tabelas do banco {db_path}: {e}")
+        raise
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 # Limites do /init-db. O endpoint fica aberto porque o front público baixa
