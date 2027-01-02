@@ -130,8 +130,12 @@ def render_sidebar():
         if st.button("ℹ️ Ver Esquema do BD", use_container_width=True):
             if st.session_state.db_initialized:
                 dm = DataManager(db_path)
-                schema = dm.get_schema_info()
-                st.text_area("Esquema", value=schema, height=300)
+                try:
+                    schema = dm.get_schema_info()
+                except Exception as e:
+                    st.error(f"Erro ao ler o esquema: {e}")
+                else:
+                    st.text_area("Esquema", value=schema, height=300)
             else:
                 st.warning("Inicialize o banco primeiro.")
 
