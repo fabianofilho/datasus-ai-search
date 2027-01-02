@@ -111,7 +111,7 @@ class DataManager:
                 schema_info += "| Coluna | Tipo | Descrição |\n"
                 schema_info += "|--------|------|-------------|\n"
 
-                for col_name, col_type, _, _, _, _ in columns:
+                for _, col_name, col_type, _, _, _ in columns:
                     schema_info += f"| {col_name} | {col_type} | - |\n"
 
                 schema_info += "\n"
