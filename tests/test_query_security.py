@@ -164,3 +164,15 @@ def test_get_existing_tables_usa_conexao_segura(temp_db, monkeypatch):
     monkeypatch.setattr(main, "connect_read_only", espiao)
     assert main.get_existing_tables(temp_db) == ["sim_do"]
     assert chamadas == [temp_db]
+
+
+def test_get_existing_tables_propaga_erro_de_leitura(tmp_path):
+    # Arquivo que existe mas não é um banco DuckDB válido: o erro é propagado
+    # em vez de virar [], que o /search e o /init-db leriam como banco vazio.
+    from backend import main
+
+    ruim = tmp_path / "ruim.db"
+    ruim.write_text("isto não é um banco duckdb")
+    with pytest.raises(duckdb.Error):
+        main.get_existing_tables(str(ruim))
+    assert main.get_existing_tables(str(tmp_path / "inexistente.db")) == []
