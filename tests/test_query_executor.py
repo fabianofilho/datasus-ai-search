@@ -6,6 +6,7 @@ import pytest
 import duckdb
 import pandas as pd
 from pathlib import Path
+import logging
 import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -51,6 +52,23 @@ def test_list_tables(temp_db):
     executor.close()
 
 
+def test_list_tables_propaga_erro_de_conexao(temp_db, monkeypatch, caplog):
+    """Com a conexão quebrada o erro sobe em vez de virar lista vazia, e fica logado."""
+    executor = QueryExecutor(temp_db)
+
+    def connect_quebrado():
+        raise duckdb.Error("banco corrompido")
+
+    monkeypatch.setattr(executor, "connect", connect_quebrado)
+
+    with caplog.at_level(logging.ERROR):
+        with pytest.raises(duckdb.Error, match="banco corrompido"):
+            executor.list_tables()
+
+    assert "Erro ao listar tabelas" in caplog.text
+    executor.close()
+
+
 def test_execute_simple_query(temp_db):
     executor = QueryExecutor(temp_db)
     result = executor.execute("SELECT COUNT(*) as total FROM sim_do")
@@ -73,6 +91,30 @@ def test_get_table_schema(temp_db):
     schema = executor.get_table_schema("sim_do")
     assert "DTOBITO" in schema
     assert "CAUSABAS" in schema
+    executor.close()
+
+
+def test_get_table_schema_propaga_duckdb_error(temp_db, monkeypatch):
+    """Falha do DuckDB ao ler o esquema sobe em vez de virar dicionário vazio."""
+    executor = QueryExecutor(temp_db)
+
+    class ConexaoQuebrada:
+        """Conecta, mas falha em qualquer consulta."""
+
+        def execute(self, query):
+            raise duckdb.IOException("banco corrompido")
+
+    monkeypatch.setattr(executor, "connect", ConexaoQuebrada)
+
+    with pytest.raises(duckdb.Error, match="banco corrompido"):
+        executor.get_table_schema("sim_do")
+
+
+def test_get_table_schema_nome_invalido(temp_db):
+    """Nome com SQL injetado é recusado com ValueError, que sobe em vez de virar dicionário vazio."""
+    executor = QueryExecutor(temp_db)
+    with pytest.raises(ValueError, match="Nome de tabela invalido"):
+        executor.get_table_schema("x; DROP TABLE y")
     executor.close()
 
 
