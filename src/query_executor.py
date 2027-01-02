@@ -170,9 +170,8 @@ class QueryExecutor:
         Returns:
             Dicionário com nomes de colunas e seus tipos.
         """
-        conn = self.connect()
-
         try:
+            conn = self.connect()
             if not _SAFE_TABLE_NAME.match(table_name):
                 raise ValueError(f"Nome de tabela invalido: {table_name}")
             columns = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
@@ -181,7 +180,7 @@ class QueryExecutor:
 
         except Exception as e:
             logger.error(f"Erro ao obter esquema da tabela {table_name}: {e}")
-            return {}
+            raise
 
     def list_tables(self) -> List[str]:
         """
@@ -190,9 +189,8 @@ class QueryExecutor:
         Returns:
             Lista com nomes das tabelas.
         """
-        conn = self.connect()
-
         try:
+            conn = self.connect()
             tables = conn.execute(
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
             ).fetchall()
@@ -200,7 +198,7 @@ class QueryExecutor:
 
         except Exception as e:
             logger.error(f"Erro ao listar tabelas: {e}")
-            return []
+            raise
 
     def get_sample_data(self, table_name: str, limit: int = 5) -> pd.DataFrame:
         """
